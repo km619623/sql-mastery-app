@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Mastery - Interview Prep</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        
+        const SQLMasteryApp = () => {
+          const [mode, setMode] = useState('home');
+          const [selectedTrack, setSelectedTrack] = useState(null);
+          const [currentProblem, setCurrentProblem] = useState(null);
+          const [userQuery, setUserQuery] = useState('');
+          const [feedback, setFeedback] = useState(null);
+          const [quizAnswers, setQuizAnswers] = useState([]);
+          const [assessmentStartTime, setAssessmentStartTime] = useState(null);
+          const [completedProblems, setCompletedProblems] = useState(new Set());
+
+          const Play = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>;
+          const BookOpen = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>;
+          const Award = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>;
+          const Check = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>;
+          const X = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>;
+          const Clock = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>;
+          const TrendingUp = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>;
+          const Database = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>;
+
+          const tracks = [
+            {
+              id: 'window-functions',
+              name: 'Window Functions',
+              level: 'Advanced',
+              description: 'ROW_NUMBER, RANK, LAG/LEAD for sequential analysis',
+              industry: 'Universal',
+              problems: 5
+            },
+            {
+              id: 'ctes',
+              name: 'Common Table Expressions',
+              level: 'Advanced',
+              description: 'Complex queries with readable, maintainable CTEs',
+              industry: 'Universal',
+              problems: 4
+            },
+            {
+              id: 'complex-joins',
+              name: 'Advanced JOINs',
+              level: 'Intermediate',
+              description: 'Self-joins, multiple table relationships, join optimization',
+              industry: 'Universal',
+              problems: 5
+            },
+            {
+              id: 'aggregations',
+              name: 'Advanced Aggregations',
+              level: 'Advanced',
+              description: 'HAVING, FILTER, conditional aggregations, grouped analysis',
+              industry: 'Universal',
+              problems: 4
+            },
+            {
+              id: 'healthcare',
+              name: 'Healthcare Analytics',
+              level: 'Intermediate',
+              description: 'Patient cohorts, clinical outcomes, adverse events',
+              industry: 'Healthcare/Biotech',
+              problems: 4
+            },
+            {
+              id: 'consulting',
+              name: 'Consulting Metrics',
+              level: 'Intermediate',
+              description: 'Client engagement, project profitability, resource utilization',
+              industry: 'Consulting',
+              problems: 4
+            },
+            {
+              id: 'ai-tech',
+              name: 'AI/Tech Analytics',
+              level: 'Advanced',
+              description: 'A/B tests, funnel analysis, feature adoption, model performance',
+              industry: 'AI/Tech',
+              problems: 5
+            },
+            {
+              id: 'time-series',
+              name: 'Time Series Analysis',
+              level: 'Advanced',
+              description: 'YoY comparisons, running totals, moving averages',
+              industry: 'Universal',
+              problems: 5
+            }
+          ];
+
+          const problems = {
+            'window-functions': [
+              {
+                id: 'wf-1',
+                title: 'Top Products per Category',
+                difficulty: 'Medium',
+                time: '8 min',
+                scenario: 'E-commerce',
+                description: 'Find the top 3 products by revenue in each category',
+                schema: `products (product_id, product_name, category_id, price)
+categories (category_id, category_name)
+order_items (order_item_id, order_id, product_id, quantity, unit_price)`,
+                hint: 'Use ROW_NUMBER() or RANK() partitioned by category, ordered by total revenue',
+                solution: `WITH product_revenue AS (
+  SELECT 
+    p.product_id,
+    p.product_name,
+    c.category_name,
+    SUM(oi.quantity * oi.unit_price) as total_revenue
+  FROM products p
+  JOIN categories c ON p.category_id = c.category_id
+  JOIN order_items oi ON p.product_id = oi.product_id
+  GROUP BY p.product_id, p.product_name, c.category_name
+),
+ranked_products AS (
+  SELECT 
+    *,
+    ROW_NUMBER() OVER (PARTITION BY category_name ORDER BY total_revenue DESC) as rank
+  FROM product_revenue
+)
+SELECT product_name, category_name, total_revenue
+FROM ranked_products
+WHERE rank <= 3
+ORDER BY category_name, rank;`,
+                explanation: 'This uses a CTE to calculate revenue per product, then ROW_NUMBER() to rank within each category. PARTITION BY creates separate rankings for each category.'
+              },
+              {
+                id: 'wf-2',
+                title: 'Patient Readmission Analysis',
+                difficulty: 'Hard',
+                time: '12 min',
+                scenario: 'Healthcare',
+                description: 'Identify patients readmitted within 30 days of discharge',
+                schema: `patients (patient_id, name, date_of_birth)
+admissions (admission_id, patient_id, admit_date, discharge_date, diagnosis)`,
+                hint: 'Use LAG() to access the previous discharge date for each patient',
+                solution: `SELECT 
+  patient_id,
+  admission_id,
+  admit_date,
+  discharge_date,
+  LAG(discharge_date) OVER (PARTITION BY patient_id ORDER BY admit_date) as prev_discharge,
+  admit_date - LAG(discharge_date) OVER (PARTITION BY patient_id ORDER BY admit_date) as days_between
+FROM admissions
+WHERE admit_date - LAG(discharge_date) OVER (PARTITION BY patient_id ORDER BY admit_date) <= 30
+ORDER BY patient_id, admit_date;`,
+                explanation: 'LAG() lets you access the previous row within each patient\'s admission history. Calculate days between current admission and previous discharge.'
+              }
+            ],
+            'ctes': [
+              {
+                id: 'cte-1',
+                title: 'Cohort Retention Analysis',
+                difficulty: 'Hard',
+                time: '15 min',
+                scenario: 'SaaS/Universal',
+                description: 'Calculate monthly retention rates for user cohorts',
+                schema: `users (user_id, signup_date)
+events (event_id, user_id, event_date, event_type)`,
+                hint: 'First CTE: define cohorts by signup month. Second CTE: track activity per month. Third CTE: calculate retention.',
+                solution: `WITH cohorts AS (
+  SELECT 
+    user_id,
+    DATE_TRUNC('month', signup_date) as cohort_month
+  FROM users
+),
+user_activity AS (
+  SELECT 
+    c.user_id,
+    c.cohort_month,
+    DATE_TRUNC('month', e.event_date) as activity_month
+  FROM cohorts c
+  JOIN events e ON c.user_id = e.user_id
+  GROUP BY c.user_id, c.cohort_month, DATE_TRUNC('month', e.event_date)
+),
+retention AS (
+  SELECT 
+    cohort_month,
+    activity_month,
+    COUNT(DISTINCT user_id) as active_users,
+    EXTRACT(MONTH FROM AGE(activity_month, cohort_month)) as months_since_signup
+  FROM user_activity
+  GROUP BY cohort_month, activity_month
+)
+SELECT 
+  cohort_month,
+  months_since_signup,
+  active_users,
+  ROUND(100.0 * active_users / FIRST_VALUE(active_users) OVER (PARTITION BY cohort_month ORDER BY months_since_signup), 2) as retention_rate
+FROM retention
+ORDER BY cohort_month, months_since_signup;`,
+                explanation: 'Multiple CTEs break down a complex analysis into logical steps. Each CTE builds on the previous, making the query readable and debuggable.'
+              }
+            ],
+            'healthcare': [
+              {
+                id: 'hc-1',
+                title: 'Clinical Trial Enrollment',
+                difficulty: 'Medium',
+                time: '10 min',
+                scenario: 'Biotech',
+                description: 'Find trials that met enrollment targets within timeline',
+                schema: `trials (trial_id, drug_name, target_enrollment, planned_end_date)
+enrollments (enrollment_id, trial_id, patient_id, enrollment_date)`,
+                hint: 'Count enrollments per trial and compare to target. Check if enrollment completed before planned end date.',
+                solution: `SELECT 
+  t.trial_id,
+  t.drug_name,
+  t.target_enrollment,
+  COUNT(e.patient_id) as actual_enrollment,
+  MAX(e.enrollment_date) as last_enrollment_date,
+  t.planned_end_date,
+  CASE 
+    WHEN COUNT(e.patient_id) >= t.target_enrollment 
+      AND MAX(e.enrollment_date) <= t.planned_end_date 
+    THEN 'Met Target On Time'
+    WHEN COUNT(e.patient_id) >= t.target_enrollment 
+    THEN 'Met Target Late'
+    ELSE 'Below Target'
+  END as status
+FROM trials t
+LEFT JOIN enrollments e ON t.trial_id = e.trial_id
+GROUP BY t.trial_id, t.drug_name, t.target_enrollment, t.planned_end_date
+ORDER BY status, t.trial_id;`,
+                explanation: 'Combines aggregation with conditional logic. LEFT JOIN ensures we see trials with zero enrollments.'
+              }
+            ]
+          };
+
+          const startPractice = (trackId, practiceMode) => {
+            setSelectedTrack(trackId);
+            setMode(practiceMode);
+            setCurrentProblem(problems[trackId]?.[0] || null);
+            setUserQuery('');
+            setFeedback(null);
+            setQuizAnswers([]);
+            if (practiceMode === 'assessment') {
+              setAssessmentStartTime(Date.now());
+            }
+          };
+
+          const checkQuery = () => {
+            if (!currentProblem) return;
+
+            const normalizedUser = userQuery.trim().toLowerCase().replace(/\s+/g, ' ');
+            const normalizedSolution = currentProblem.solution.trim().toLowerCase().replace(/\s+/g, ' ');
+
+            const hasCorrectKeywords = 
+              (currentProblem.id === 'wf-1' && normalizedUser.includes('row_number()') && normalizedUser.includes('partition by')) ||
+              (currentProblem.id === 'wf-2' && normalizedUser.includes('lag(') && normalizedUser.includes('partition by')) ||
+              (currentProblem.id === 'cte-1' && normalizedUser.includes('with') && normalizedUser.match(/with.*as.*select/)) ||
+              (currentProblem.id === 'hc-1' && normalizedUser.includes('count(') && normalizedUser.includes('group by'));
+
+            if (mode === 'live') {
+              if (hasCorrectKeywords) {
+                setFeedback({
+                  type: 'success',
+                  message: 'Excellent! Your query structure looks correct.',
+                  details: currentProblem.explanation
+                });
+                setCompletedProblems(prev => new Set([...prev, currentProblem.id]));
+              } else {
+                setFeedback({
+                  type: 'hint',
+                  message: 'Not quite there yet. ' + currentProblem.hint,
+                  details: 'Try reviewing the schema and think about what window function or technique would work best.'
+                });
+              }
+            } else if (mode === 'quiz') {
+              setQuizAnswers(prev => [...prev, {
+                problem: currentProblem,
+                userQuery,
+                correct: hasCorrectKeywords
+              }]);
+              
+              const trackProblems = problems[selectedTrack] || [];
+              const nextIndex = trackProblems.findIndex(p => p.id === currentProblem.id) + 1;
+              
+              if (nextIndex < trackProblems.length) {
+                setCurrentProblem(trackProblems[nextIndex]);
+                setUserQuery('');
+                setFeedback(null);
+              } else {
+                setMode('quiz-results');
+              }
+            } else if (mode === 'assessment') {
+              setQuizAnswers(prev => [...prev, {
+                problem: currentProblem,
+                userQuery,
+                correct: hasCorrectKeywords,
+                timeSpent: Math.floor((Date.now() - assessmentStartTime) / 1000)
+              }]);
+              
+              const trackProblems = problems[selectedTrack] || [];
+              const nextIndex = trackProblems.findIndex(p => p.id === currentProblem.id) + 1;
+              
+              if (nextIndex < Math.min(3, trackProblems.length)) {
+                setCurrentProblem(trackProblems[nextIndex]);
+                setUserQuery('');
+                setFeedback(null);
+              } else {
+                setMode('assessment-results');
+              }
+            }
+          };
+
+          const renderHome = () => (
+            <div className="space-y-8">
+              <div className="text-center space-y-4">
+                <h1 className="text-4xl font-bold text-gray-900">SQL Mastery</h1>
+                <p className="text-xl text-gray-600">Interview-Ready Advanced SQL for Data Analysts</p>
+                <p className="text-gray-500">Build transferable skills across Healthcare, Consulting, AI/Tech & Finance</p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="bg-blue-50 p-6 rounded-lg border-2 border-blue-200">
+                  <Play className="w-8 h-8 text-blue-600 mb-3" />
+                  <h3 className="font-semibold text-lg mb-2">Live Mode</h3>
+                  <p className="text-sm text-gray-600">Immediate feedback as you type with hints and guidance</p>
+                </div>
+                <div className="bg-green-50 p-6 rounded-lg border-2 border-green-200">
+                  <BookOpen className="w-8 h-8 text-green-600 mb-3" />
+                  <h3 className="font-semibold text-lg mb-2">Quiz Mode</h3>
+                  <p className="text-sm text-gray-600">Complete problems then review detailed explanations</p>
+                </div>
+                <div className="bg-purple-50 p-6 rounded-lg border-2 border-purple-200">
+                  <Award className="w-8 h-8 text-purple-600 mb-3" />
+                  <h3 className="font-semibold text-lg mb-2">Assessment Mode</h3>
+                  <p className="text-sm text-gray-600">Timed interview simulation with performance analytics</p>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <h2 className="text-2xl font-bold text-gray-800">Choose Your Track</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {tracks.map(track => (
+                    <div key={track.id} className="bg-white border-2 border-gray-200 rounded-lg p-5 hover:border-blue-400 transition-all">
+                      <div className="flex justify-between items-start mb-3">
+                        <div>
+                          <h3 className="font-semibold text-lg text-gray-900">{track.name}</h3>
+                          <p className="text-sm text-gray-500">{track.industry}</p>
+                        </div>
+                        <span className={`px-2 py-1 text-xs font-medium rounded ${
+                          track.level === 'Advanced' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'
+                        }`}>
+                          {track.level}
+                        </span>
+                      </div>
+                      <p className="text-sm text-gray-600 mb-4">{track.description}</p>
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs text-gray-500">{track.problems} problems</span>
+                        <div className="flex gap-2">
+                          <button 
+                            onClick={() => startPractice(track.id, 'live')}
+                            className="px-3 py-1 text-xs bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
+                          >
+                            Live
+                          </button>
+                          <button 
+                            onClick={() => startPractice(track.id, 'quiz')}
+                            className="px-3 py-1 text-xs bg-green-500 text-white rounded hover:bg-green-600 transition-colors"
+                          >
+                            Quiz
+                          </button>
+                          <button 
+                            onClick={() => startPractice(track.id, 'assessment')}
+                            className="px-3 py-1 text-xs bg-purple-500 text-white rounded hover:bg-purple-600 transition-colors"
+                          >
+                            Assess
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          );
+
+          const renderPractice = () => {
+            if (!currentProblem) return React.createElement('div', null, 'No problems available');
+
+            return (
+              <div className="space-y-6">
+                <div className="flex items-center justify-between">
+                  <button 
+                    onClick={() => setMode('home')}
+                    className="text-blue-600 hover:text-blue-800 font-medium"
+                  >
+                    ← Back to Tracks
+                  </button>
+                  <div className="flex items-center gap-4">
+                    <span className={`px-3 py-1 text-sm font-medium rounded ${
+                      currentProblem.difficulty === 'Hard' ? 'bg-red-100 text-red-700' :
+                      currentProblem.difficulty === 'Medium' ? 'bg-yellow-100 text-yellow-700' :
+                      'bg-green-100 text-green-700'
+                    }`}>
+                      {currentProblem.difficulty}
+                    </span>
+                    <span className="text-sm text-gray-600 flex items-center gap-1">
+                      <Clock className="w-4 h-4" />
+                      {currentProblem.time}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="bg-white border-2 border-gray-200 rounded-lg p-6">
+                  <h2 className="text-2xl font-bold text-gray-900 mb-2">{currentProblem.title}</h2>
+                  <p className="text-gray-600 mb-4">{currentProblem.description}</p>
+                  <div className="bg-gray-50 p-4 rounded border border-gray-200">
+                    <div className="flex items-center gap-2 mb-2">
+                      <Database className="w-4 h-4 text-gray-600" />
+                      <span className="font-medium text-sm text-gray-700">Schema</span>
+                    </div>
+                    <pre className="text-sm text-gray-700 whitespace-pre-wrap font-mono">{currentProblem.schema}</pre>
+                  </div>
+                </div>
+
+                <div className="space-y-3">
+                  <label className="block text-sm font-medium text-gray-700">Your SQL Query</label>
+                  <textarea
+                    value={userQuery}
+                    onChange={(e) => setUserQuery(e.target.value)}
+                    placeholder="Write your SQL query here..."
+                    className="w-full h-64 p-4 border-2 border-gray-300 rounded-lg font-mono text-sm focus:border-blue-500 focus:outline-none"
+                  />
+                  <button
+                    onClick={checkQuery}
+                    className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors"
+                  >
+                    {mode === 'live' ? 'Check Query' : 'Submit & Continue'}
+                  </button>
+                </div>
+
+                {feedback && mode === 'live' && (
+                  <div className={`p-4 rounded-lg border-2 ${
+                    feedback.type === 'success' ? 'bg-green-50 border-green-300' : 'bg-yellow-50 border-yellow-300'
+                  }`}>
+                    <div className="flex items-start gap-3">
+                      {feedback.type === 'success' ? 
+                        React.createElement(Check, { className: "w-5 h-5 text-green-600 mt-0.5" }) : 
+                        React.createElement(TrendingUp, { className: "w-5 h-5 text-yellow-600 mt-0.5" })
+                      }
+                      <div className="flex-1">
+                        <p className="font-medium text-gray-900 mb-1">{feedback.message}</p>
+                        <p className="text-sm text-gray-700">{feedback.details}</p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {feedback && feedback.type === 'success' && mode === 'live' && (
+                  <div className="bg-blue-50 border-2 border-blue-200 rounded-lg p-4">
+                    <h4 className="font-semibold text-gray-900 mb-2">Solution</h4>
+                    <pre className="text-xs bg-white p-3 rounded border border-gray-200 overflow-x-auto font-mono">{currentProblem.solution}</pre>
+                  </div>
+                )}
+              </div>
+            );
+          };
+
+          const renderQuizResults = () => {
+            const correctCount = quizAnswers.filter(a => a.correct).length;
+            const totalCount = quizAnswers.length;
+            const percentage = Math.round((correctCount / totalCount) * 100);
+
+            return (
+              <div className="space-y-6">
+                <div className="text-center space-y-4">
+                  <h2 className="text-3xl font-bold text-gray-900">Quiz Complete!</h2>
+                  <div className="text-6xl font-bold text-blue-600">{percentage}%</div>
+                  <p className="text-xl text-gray-600">{correctCount} out of {totalCount} correct</p>
+                </div>
+
+                <div className="space-y-4">
+                  {quizAnswers.map((answer, idx) => (
+                    <div key={idx} className={`border-2 rounded-lg p-5 ${
+                      answer.correct ? 'border-green-300 bg-green-50' : 'border-red-300 bg-red-50'
+                    }`}>
+                      <div className="flex items-start gap-3 mb-3">
+                        {answer.correct ? 
+                          React.createElement(Check, { className: "w-5 h-5 text-green-600 mt-0.5" }) : 
+                          React.createElement(X, { className: "w-5 h-5 text-red-600 mt-0.5" })
+                        }
+                        <div className="flex-1">
+                          <h3 className="font-semibold text-gray-900">{answer.problem.title}</h3>
+                          <p className="text-sm text-gray-600 mt-1">{answer.problem.explanation}</p>
+                        </div>
+                      </div>
+                      <div className="bg-white rounded p-3 border border-gray-200">
+                        <p className="text-xs font-medium text-gray-700 mb-2">Correct Solution:</p>
+                        <pre className="text-xs font-mono text-gray-800 overflow-x-auto">{answer.problem.solution}</pre>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <button
+                  onClick={() => setMode('home')}
+                  className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors"
+                >
+                  Back to Tracks
+                </button>
+              </div>
+            );
+          };
+
+          const renderAssessmentResults = () => {
+            const correctCount = quizAnswers.filter(a => a.correct).length;
+            const totalCount = quizAnswers.length;
+            const percentage = Math.round((correctCount / totalCount) * 100);
+            const totalTime = quizAnswers.reduce((sum, a) => sum + (a.timeSpent || 0), 0);
+
+            return (
+              <div className="space-y-6">
+                <div className="bg-gradient-to-r from-purple-600 to-blue-600 text-white rounded-lg p-8 text-center">
+                  <h2 className="text-3xl font-bold mb-4">Assessment Complete</h2>
+                  <div className="grid grid-cols-3 gap-6">
+                    <div>
+                      <div className="text-4xl font-bold">{percentage}%</div>
+                      <div className="text-sm opacity-90">Score</div>
+                    </div>
+                    <div>
+                      <div className="text-4xl font-bold">{correctCount}/{totalCount}</div>
+                      <div className="text-sm opacity-90">Correct</div>
+                    </div>
+                    <div>
+                      <div className="text-4xl font-bold">{Math.floor(totalTime / 60)}m</div>
+                      <div className="text-sm opacity-90">Total Time</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-white border-2 border-gray-200 rounded-lg p-6">
+                  <h3 className="font-bold text-lg mb-4">Performance Analysis</h3>
+                  <div className="space-y-3">
+                    <div className="flex justify-between items-center">
+                      <span className="text-gray-700">Overall Readiness</span>
+                      <span className={`font-semibold ${
+                        percentage >= 80 ? 'text-green-600' :
+                        percentage >= 60 ? 'text-yellow-600' : 'text-red-600'
+                      }`}>
+                        {percentage >= 80 ? 'Interview Ready' :
+                         percentage >= 60 ? 'Needs Practice' : 'Keep Learning'}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-gray-700">Speed</span>
+                      <span className="font-semibold text-gray-900">
+                        {Math.floor(totalTime / totalCount / 60)}m avg per problem
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-3">
+                  {quizAnswers.map((answer, idx) => (
+                    <div key={idx} className={`border-2 rounded-lg p-4 ${
+                      answer.correct ? 'border-green-300 bg-green-50' : 'border-red-300 bg-red-50'
+                    }`}>
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="font-semibold text-gray-900">{answer.problem.title}</span>
+                        <span className="text-sm text-gray-600">{Math.floor((answer.timeSpent || 0) / 60)}m</span>
+                      </div>
+                      {!answer.correct && (
+                        <p className="text-sm text-gray-700">{answer.problem.hint}</p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+
+                <button
+                  onClick={() => setMode('home')}
+                  className="w-full bg-purple-600 text-white py-3 rounded-lg font-semibold hover:bg-purple-700 transition-colors"
+                >
+                  Back to Tracks
+                </button>
+              </div>
+            );
+          };
+
+          return (
+            <div className="min-h-screen bg-gray-50 p-6">
+              <div className="max-w-5xl mx-auto">
+                {mode === 'home' && renderHome()}
+                {(mode === 'live' || mode === 'quiz' || mode === 'assessment') && renderPractice()}
+                {mode === 'quiz-results' && renderQuizResults()}
+                {mode === 'assessment-results' && renderAssessmentResults()}
+              </div>
+            </div>
+          );
+        };
+
+        ReactDOM.render(React.createElement(SQLMasteryApp), document.getElementById('root'));
+    </script>
+</body>
+</html>
